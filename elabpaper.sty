@@ -1,0 +1,456 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{jlabpaper}[2026/11/20 (v1.1) Saba Lab English Thesis Style for jlreq]
+
+\usepackage{setspace} 
+\usepackage[T1,LGR]{fontenc}
+\usepackage{stix2} % 欧文セリフ体にはSTIX2フォント(IEEEの標準フォント)を使う
+\usepackage{roboto} % 欧文サンセリフ体にはRobotoフォント(ヒラギノと相性がいい)を使う
+\usepackage[scale=0.90]{roboto-mono}
+
+\usepackage[fleqn,tbtags]{mathtools} % 数式関連 (w/ amsmath)
+\usepackage[table,dvipdfmx]{xcolor}
+\usepackage[dvipdfmx]{graphicx}
+\usepackage{ascmac} 	%screen/itembox/shadebox環境を使うなら
+\usepackage{tcolorbox}
+\tcbuselibrary{listings,skins,breakable,vignette}
+
+% 段落の字下げを欧文の幅に調整
+\setlength{\parindent}{1.5em}
+
+\makeatletter
+
+\def\@gakubu{Department of Computer Science, \\ Chiba Institute of Technology\\}
+\def\@master{Graduate School of Information and Computer Science, \\ Chiba Institute of Technology\\}
+\def\@doctor{Graduate School of Information and Computer Science, \\ Chiba Institute of Technology\\}
+
+% ===== オプション定義 =====
+\newif\if@bachelor \@bachelorfalse
+\newif\if@master \@masterfalse
+\newif\if@doctor \@doctorfalse
+
+\DeclareOption{bachelor}{%
+  \def\@bunrui{A thesis submitted in partial fulfillment of the requirements \\
+      for the degree of Bachelor of Computer Science \\ by}%
+  \def\@mibun{\@gakubu}
+}
+
+\DeclareOption{master}{%
+  \@mastertrue
+  \def\@bunrui{A thesis submitted in partial fulfillment of the requirements \\
+        for the degree of Master of Computer Science \\ by}%
+  \def\@mibun{\@master}
+  \def\@abstj{修士論文要旨}
+  \def\@abste{Summary of Master's Thesis}
+}
+
+\DeclareOption{doctor}{%
+  \@doctortrue
+  \def\@bunrui{A dissertation submitted in candidacy for \\ the degree of Doctor of Engineering\\ by}%
+  \def\@mibun{\@doctor}
+  \def\@abstj{博士論文要旨}
+  \def\@abste{Summary of Doctor's Thesis}
+}
+
+
+\def\author#1{\def\@author{#1}}% 日本語著者
+\def\title#1{\def\@title{#1}}% 日本語タイトル
+\def\jkey#1{\def\@jkey{#1}}% 日本語キーワード
+\def\eauthor#1{\def\@eauthor{#1}}% 英文著者
+\def\etitle#1{\def\@etitle{#1}}% 英文タイトル
+\def\ekey#1{\def\@ekey{#1}}% 英文キーワード
+\newtoks\Jsummary
+\newtoks\Esummary
+
+\ProcessOptions\relax
+
+% ===== 変数定義 =====
+\def\nendo#1{\def\@nendo{#1}}
+\def\bangou#1{\def\@bangou{#1}}
+\def\@nendo{\the\year}% 年のデフォルト値
+\def\@bangou{00000000}% 学生番号のデフォルト値
+
+% ===== 脚注付きthanks =====
+\def\p@thanks#1{%
+  \footnotemark
+  \protected@xdef\@thanks{\@thanks
+    \protect{\noindent$\m@th^\thefootnote$~#1\protect\par}}%
+}
+
+% ===== タイトルページ作成 =====
+\renewcommand{\maketitle}{%
+  \begin{titlepage}%
+    \let\footnotesize\small
+    \let\footnoterule\relax
+    \let\footnote\thanks
+    \begin{center}%
+      \vglue -2cm
+      % 校章
+      \includegraphics[width=16mm,clip]{CTech.pdf}\\
+	  \vskip 0.2cm
+      % 年度
+      {\sffamily\bfseries\large Academic Year \@nendo}\par%
+      \vskip 1.0cm
+      % タイトル
+      {\begin{spacing}{1.2}\huge\@etitle\end{spacing}}%
+      \vskip 0.8cm
+      % 論文分類（卒業論文 or 修士学位論文）
+      {\large\@bunrui}\par
+	  \vskip 0.3cm
+	    {\bfseries\Large\@eauthor}\par
+		{\large Student No.: \@bangou}\par
+      \vskip 1.0cm
+      % 所属
+	  \vfil
+      {\lineskip .55em%
+        \large\bfseries
+        \begin{tabular}{c}%
+          \@mibun\\
+        \end{tabular}%
+       }%
+	   \par
+%      \vskip 0.5cm
+      % 指導教員
+      {\large Supervisor: Professor Takahiko Saba}%
+      \vskip 0.2cm
+      % 提出日
+      {\large Submission date: \@date}%
+    \end{center}%
+    \@thanks\vfil\null
+  \end{titlepage}%
+  \setcounter{footnote}{0}%
+  \global\let\thanks\relax
+  \global\let\maketitle\relax
+  \global\let\@thanks\@empty
+  \global\let\@date\@empty
+  \global\let\date\relax
+  \global\let\and\relax
+}
+
+% ===== 論文要旨関連のコード =====
+% ===== 寸法とボックスの定義 =====
+\newdimen\HOFFSET \HOFFSET=-5.5mm% 枠全体をここで変えてシフト（X軸）
+\newdimen\VOFFSET \VOFFSET=1mm%  % 枠全体をここで変えてシフト（Y軸）
+\newbox\dummybox
+\newdimen\X \newdimen\Y
+\newdimen\XXA \newdimen\YYA
+\newdimen\XM \XM=4mm  % X方向マージン
+\newdimen\YM \YM=2mm  % Y方向マージン
+\newdimen\htbackskip
+\newdimen\dpbackskip
+\newdimen\rulelength
+
+% ===== オフセット設定 ===== 
+% 原点(hoffset,voffset)=(0,0)は，紙上で(1 inch, 1 inch)
+\def\OFFSET{%
+  \advance\hoffset by \HOFFSET
+  \advance\voffset by \VOFFSET
+}
+
+% ===== フォントサイズ定義 =====
+\def\defsize#1#2#3{%  % #1=コマンド名 #2=サイズ #3=行送り
+  \expandafter\def\csname#1\endcsname{\fontsize{#2}{#3}\selectfont}%
+}
+\defsize{twfvmin}{25}{30}    % 25pt/行間30
+\defsize{twtyrm}{22}{26.4}   % 22pt/行間26.4
+\defsize{svtnmin}{17}{20.4}  % 17pt/行間20.4
+\defsize{svtnrm}{17}{20.4}   % 17pt/行間20.4
+\defsize{frtnmin}{14}{16.8}  % 14pt
+\defsize{frtnrm}{14}{16.8}   % 14pt
+\defsize{twlmin}{12}{14.4}   % 12pt
+\defsize{twlrm}{12}{14.4}    % 12pt
+\defsize{tenmin}{10}{12}     % 10pt
+\defsize{tenrm}{10}{12}      % 10pt
+\defsize{egtrm}{8}{9.6}      % 8pt
+
+% ===== 位置指定ボックス配置 =====
+\long\def\XY#1#2#3{%
+  \setbox\dummybox=\vbox{%
+    \vskip#2%
+    \hbox to \hsize{\hskip#1\vbox{\advance\hsize by -#1#3}\hfil}%
+  }%
+  \htbackskip=-\ht\dummybox
+  \dpbackskip=-\dp\dummybox
+  \box\dummybox\nointerlineskip
+  \vskip\htbackskip
+  \vskip\dpbackskip
+}
+
+% ===== 中央揃えボックス =====
+\long\def\CBOX#1#2#3{{%
+  \hsize=#1\linewidth=\hsize
+  \setbox\dummybox\hbox{#3}%
+  \vbox to #2{%
+    \vfil
+    \ifdim#1<\wd\dummybox
+      \X=#1\advance\X by -4mm
+      \hbox to \hsize{\hfil\vbox{\hsize=\X\linewidth=\hsize #3}\hfil}%
+    \else
+      \hbox to \hsize{\hfil #3\hfil}%
+    \fi
+    \vfil
+  }%
+}}
+
+% ===== 段落ボックス =====
+\long\def\PBOX#1#2#3{%
+  \X=#1 \Y=#2
+  \advance\X by -\XM \XXA=\X \advance\X by -\XM
+  \advance\Y by -\YM \YYA=\Y \advance\Y by -\YM
+  \vbox to \YYA{%
+    \vskip\YM
+    \hbox to \XXA{%
+      \hskip\XM
+      \vbox to \Y{\hsize=\X\linewidth=\X\parbox{\hsize}{\parindent=1zw #3}\vfil}%
+      \hfil
+    }%
+  }%
+}
+
+% ===== 座標指定ボックス配置 =====
+\long\def\XYBC#1#2#3#4#5{%
+  \X=#3 \Y=#4
+  \advance\X by -#1 \advance\Y by -#2
+  \XY{#1}{#2}{\CBOX{\X}{\Y}{#5}}%
+}
+
+\long\def\XYBP#1#2#3#4#5{%
+  \X=#3 \Y=#4
+  \advance\X by -#1 \advance\Y by -#2
+  \XY{#1}{#2}{\PBOX{\X}{\Y}{#5}}%
+}
+
+% ===== 罫線描画 =====
+\def\drawrule#1#2#3#4#5{%  % #1=x #2=y #3=終点 #4=太さ #5=方向(v/h)
+  \rulelength=#3\advance\rulelength by -#2
+  \if v#5%
+    \XY{#1}{#2}{\vrule width#4 height\rulelength depth0pt}%
+  \else
+    \rulelength=#3\advance\rulelength by -#1
+    \XY{#1}{#2}{\vrule width\rulelength height#4 depth0pt}%
+  \fi
+}
+
+\def\Vrule#1#2#3{\drawrule{#1}{#2}{#3}{0.7pt}{v}}
+\def\Hrule#1#2#3{\drawrule{#1}{#2}{#3}{0.7pt}{h}}
+\def\Vrulethick#1#2#3{\drawrule{#1}{#2}{#3}{1.4pt}{v}}
+\def\Hrulethick#1#2#3{\drawrule{#1}{#2}{#3}{1.4pt}{h}}
+
+% ===== 和文/英文切り替え =====
+\newif\ifwabun
+\def\JAbst{\wabuntrue\Contents}
+\def\EAbst{\wabunfalse\Contents}
+
+% ===== 共通レイアウト設定 =====
+\def\setup@layout{%
+  \hoffset=0mm \voffset=0mm
+  \OFFSET
+  \thispagestyle{empty}%
+  \headsep\z@ \headheight\z@
+  \oddsidemargin 2.5mm \topmargin -1.4mm
+  \hsize=170mm \vsize=280mm
+  \parindent\z@ \parskip\z@
+  \linewidth=\hsize
+  \baselineskip=4.0mm plus 1mm minus 0.5mm
+  \rightskip=0pt plus 120mm
+  \lineskip\z@ \topskip\z@
+  \fontsize{12}{14.4}\selectfont
+}
+
+% ===== 共通罫線描画 =====
+\def\draw@frame{%
+  \Hrulethick{2.5mm}{23.5mm}{164.5mm}% 外枠罫線（太い線）{X}{Y}{終点}
+  \Hrulethick{2.5mm}{243.5mm}{164.5mm}% 外枠罫線（太い線）
+  \Vrulethick{2.5mm}{23.5mm}{243.5mm}% 外枠罫線（太い線）
+  \Vrulethick{164.5mm}{23.5mm}{244mm}% 外枠罫線（太い線）
+  \Hrule{2.5mm}{33.5mm}{164.5mm}% 内部罫線（細線）
+  \Hrule{2.5mm}{48.5mm}{164.5mm}% 内部罫線（細線）
+  \Hrule{2.5mm}{78.5mm}{164.5mm}% 内部罫線（細線）
+  \Hrule{2.5mm}{88.5mm}{164.5mm}% 内部罫線（細線）
+  \Vrule{52.5mm}{23.5mm}{48.5mm}% 内部罫線（細線）
+  \Vrule{92.5mm}{23.5mm}{48.5mm}% 内部罫線（細線）
+}
+%
+% ===== 和文要旨レイアウト =====
+\def\layout@japanese{%
+  \XYBC{2.5mm}{-9mm}{164.5mm}{10mm}{%
+	\kern 0.2zw\raisebox{-5zh}{\includegraphics[width=17mm,clip]{CTech.pdf}}}%
+  \XYBC{2.5mm}{11mm}{164.5mm}{23.5mm}{\twfvmin\@abstj}%
+  \XYBC{2.5mm}{246.5mm}{164.5mm}{252.5mm}{\frtnmin 千葉工業大学大学院情報科学研究科}%
+  \XYBC{2.5mm}{252.5mm}{164.5mm}{258.5mm}{\tenmin\tenrm ◎要旨は600字程度}%
+  %
+  \XYBC{ 2.5mm}{23.5mm}{52.5mm}{33.5mm}{\svtnmin 専　攻}%
+  \XYBC{ 2.5mm}{33.5mm}{52.5mm}{48.5mm}{\svtnmin 情報科学}%
+  \XYBC{52.5mm}{23.5mm}{92.5mm}{33.5mm}{\svtnmin 学生番号}%
+  \XYBC{52.5mm}{33.5mm}{92.5mm}{48.5mm}{\svtnrm\@bangou}%
+  \XYBC{92.5mm}{23.5mm}{164.5mm}{33.5mm}{\svtnmin 氏　　名}%
+  \XYBC{92.5mm}{33.5mm}{164.5mm}{48.5mm}{\svtnmin\@author}%
+  %
+  \XYBC{2.5mm}{48.5mm}{32.5mm}{58.5mm}{\svtnmin 論文題目}%
+  \renewcommand{\arraystretch}{0.8}
+  \XYBC{2.5mm}{50.5mm}{170.5mm}{78.5mm}{\svtnmin\svtnrm\begin{tabular}{>{\centering\arraybackslash}m{128mm}}\@title\end{tabular}}%
+  \renewcommand{\arraystretch}{1.0}
+  %
+  \XYBC{2.5mm}{78.5mm}{32.5mm}{88.5mm}{\frtnmin キーワード}%
+  \XYBC{32.5mm}{78.5mm}{164.5mm}{88.5mm}{%
+    {\tenmin\tenrm\baselineskip=1.5mm\begin{tabular}{p{127.5mm}}\@jkey\end{tabular}}}%
+  %
+  \XYBC{2.5mm}{88.5mm}{32.5mm}{100.5mm}{\svtnmin 論文要旨}%
+  \XYBP{12.5mm}{100.5mm}{154.5mm}{243.5mm}{\twlmin\the\Jsummary}%
+}
+
+% ===== 英文要旨レイアウト =====
+\def\layout@english{%
+  \XYBC{2.5mm}{-9mm}{164.5mm}{10mm}{%
+	\kern 0.2zw\raisebox{-5zh}{\includegraphics[width=17mm,clip]{CTech.pdf}}}%
+  \XYBC{2.5mm}{11mm}{164.5mm}{23.5mm}{\twtyrm\@abste}%
+  \XYBC{2.5mm}{246.5mm}{164.5mm}{252.5mm}{%
+    \twlrm Graduate School of Information and Computer Science,\ Chiba Institute of Technology}%
+  \XYBC{2.5mm}{252.5mm}{164.5mm}{258.5mm}{%
+    \egtrm The contents of English summary should be writen in about 200 words.}%
+  %
+  \XYBC{2.5mm}{23.5mm}{52.5mm}{33.5mm}{\svtnrm Course}%
+  \XYBC{4.5mm}{33.5mm}{62.5mm}{49.5mm}{\frtnrm Information and\\\hskip 5mm Computer Science}%
+  \XYBC{52.5mm}{23.5mm}{92.5mm}{33.5mm}{\frtnrm Student No.}%
+  \XYBC{52.5mm}{33.5mm}{92.5mm}{48.5mm}{\frtnrm\@bangou}%
+  \XYBC{92.5mm}{23.5mm}{164.5mm}{33.5mm}{\frtnrm SURNAME,\ Firstname}%
+  \XYBC{92.5mm}{33.5mm}{164.5mm}{48.5mm}{\frtnrm\@eauthor}%
+  %
+  \XYBC{2.5mm}{48.5mm}{20.5mm}{58.5mm}{\svtnrm Title}%
+  \renewcommand{\arraystretch}{0.8}
+  \XYBC{2.5mm}{50.5mm}{170.5mm}{78.5mm}{\svtnmin\svtnrm\begin{tabular}{>{\centering\arraybackslash}m{128mm}}\@etitle\end{tabular}}%
+  \renewcommand{\arraystretch}{1.0}
+  %
+  \XYBC{2.5mm}{78.5mm}{32.5mm}{88.5mm}{\frtnrm Keywords}%
+  \XYBC{32.5mm}{78.5mm}{162.5mm}{88.5mm}{%
+    {\tenrm\baselineskip=3.5mm\begin{tabular}{p{127.5mm}}\@ekey\end{tabular}}}%
+  %
+  \XYBC{2.5mm}{88.5mm}{32.5mm}{100.5mm}{\svtnrm Summary}%
+  \renewcommand\baselinestretch{1.5}
+  \XYBP{12.5mm}{100.5mm}{154.5mm}{243.5mm}{\twlrm\the\Esummary}%
+  \renewcommand\baselinestretch{1.3}
+}
+
+% ===== メインコマンド =====
+\def\Contents{{%
+  \setup@layout
+  \draw@frame
+  \ifwabun
+    \layout@japanese
+  \else
+    \layout@english
+  \fi
+  \fontsize{12}{18}\selectfont
+  \vfil\break
+}}
+
+% 第1引数: 階層(0), 第2引数: 左インデント(0\zw), 第3引数: ラベル幅(7\zw)
+%\renewcommand*{\l@chapter}{\@dottedtocline{0}{0\zw}{6.5\zw}}
+\AddToHook{cmd/tableofcontents/before}{%
+  \renewcommand{\l@chapter}[2]{\@dottedtocline{1}{0\zw}{7\zw}{\rmfamily\bfseries #1}{#2}}%
+}
+%\AddToHook{cmd/tableofcontents/after}{%
+%  \let\chapter\savechapter% 元の設定に戻す
+%}
+
+%\AddToHook{cmd/listoffigures/before}{%
+%  \SaveHeading{section}{\savesection}% 現在の設定を保存（book/reportならchapter）
+%  \ModifyHeading{section}{font={\huge\rmfamily\bfseries}}% 変更したいフォント
+%}
+%\AddToHook{cmd/listoffigures/after}{%
+%  \let\section\savesection% 元の設定に戻す
+%}
+%
+%\AddToHook{cmd/listoftables/before}{%
+%  \SaveHeading{section}{\savesection}% 現在の設定を保存（book/reportならchapter）
+%  \ModifyHeading{section}{font={\huge\rmfamily\bfseries}}% 変更したいフォント
+%}
+%\AddToHook{cmd/listoftables/after}{%
+%  \let\section\savesection% 元の設定に戻す
+%}
+%%
+
+\makeatother
+
+
+%\ModifyHeading{chapter}{
+%  format={{\bfseries#1}\par\noindent{\bfseries#2}},
+%}
+%
+%\jlreqsetup{
+%  appendix_heading = {
+%    chapter = {label_format = {\rmfamily\bfseries Appendix~\thechapter}}
+%  }
+%}
+
+% 必要に応じて見出しやラベルを英語に上書き
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\refname}{References}
+\renewcommand{\figurename}{Figure\ }
+\renewcommand{\tablename}{Table\ }
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+
+\NewPageStyle{slabhead}{
+%mark_format={
+%    _chapter={{\sffamily\thechapter}\hspace{0.5zw}{\itshape\rmfamily #1}}
+%  },
+odd_head_format={\hss\underline{\makebox[\jlreqyokoheadlength][s]{#1}}\hss},
+even_head_format={\hss\underline{\makebox[\jlreqyokoheadlength]{#1}}\hss},
+running_head_position=top-left,
+nombre_position=top-right,
+nombre_font={\rmfamily}, 
+odd_running_head={_chapter},
+even_running_head={_chapter}
+}
+
+\ModifyPageStyle{plain}{
+nombre_position=top-right,
+nombre_font={\rmfamily}, 
+odd_running_head={},
+even_running_head={}
+}
+
+\ModifyHeading{chapter}{
+pagestyle=plain
+}
+
+\ModifyHeading{chapter}{
+  label_format = {Chapter~\thechapter},
+  font={\huge\rmfamily\bfseries},
+  format={{#1}\par\noindent{#2}}
+}
+
+\ModifyHeading{section}{
+  % 見出し全体のベースとなるフォント（タイトル部分などに適用）
+  font={\Large\bfseries\rmfamily}, 
+  % ラベル（#1）とタイトル（#2）のフォントを個別に指定
+%  format={{\jlreqHeadingLabel{#1}}{\itshape\jlreqHeadingText{#2}}}
+}
+
+%\ModifyHeading{section}{
+%  font={\large\itshape\bfseries},
+%  label_format={{\rmfamily\bfseries\thesection}}
+%}
+%
+\jlreqsetup{
+  appendix_heading = {
+    chapter = {label_format = {\rmfamily\bfseries Appendix~\thechapter}}
+  }
+}
+
+\jlreqsetup{
+  % 参考文献の見出しの出力命令を設定
+  thebibliography_heading={
+    % 見出しを章にする
+    \chapter*{\refname}
+    % 目次に追加
+    \addcontentsline{toc}{chapter}{\refname}
+  }
+}
+
+%\jlreqsetup{
+%  caption_label_format={#1\ },
+%%  caption_after_label_space=0.5\zw
+%}
+
+\endinput

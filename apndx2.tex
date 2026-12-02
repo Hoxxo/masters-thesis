@@ -1,0 +1,67 @@
+\chapter{MATLAB Program Sources}
+%　文字サイズが通常だと大きいので，以下のどれか選ぶ
+%\footnotesize
+\scriptsize
+%\tiny
+% 最後に\normalsizeを忘れないこと．
+
+\begin{lstlisting}[style=MATLAB]
+function n = awgnce(sig, CNR, opt)
+% AWGNCE  Discrete-time zero-mean white Gaussian noise (complex envelope).
+%       N = AWGNCE(SIG, CNR) outputs a complex matrix containing zero-mean
+%       Gaussian random process with variance
+%                                                 -CNR/10
+%               sigma^2 = 1/2 * (signal power) * 10
+%       using the Box-Muller method.
+%.
+%       SIG = complex input signal
+%       CNR = carrier signal to noise ratio [dB]
+%
+%       CNR can be chosen as 
+%       Case 1: sig = M-ary modulation case with a given Eb/N0
+%               CNR = Eb/N0 + 10*log10(k) [dB]
+%       Case 2: sig = M-ary modulation case with a given Es/N0
+%               CNR = Es/N0 [dB]
+%       Case 3: sig = SS signal with a given Eb/N0 and a processing gain (PG)
+%               CNR = Eb/N0 + 10*log10(k) - 10*log10(PG) [dB]
+%
+%       N = AWGNCE(SIG, CNR, OPT) specifies optional parameter.
+%
+%       ex.:Multicode transmission in DS/CDMA system.
+%           OPT = number of code channels used by a user
+
+%   Author: Takahiko Saba 6/09/00
+%           Dept. of Computer Science,
+%           Chiba Institute of Technology.
+%           Contact: saba@cs.it-chiba.ac.jp
+%           $Revision: 1.4$
+
+if nargin < 3           % if the number of input parameters < 3,
+    opt =1;             % OPT =1
+end;
+
+CNR = CNR + 10*log10(opt);
+
+[r,c] = size(sig);      % input signal is a r-by-c matrix.
+if r*c == 0             % if r*c=0, n is empty
+    n = [];
+    return;
+end;
+if r  == 1
+    sig = sig(:);
+    [r,c] = size(sig);
+end;
+
+aps = mean(abs(sig).^2);        % average power of the signal (each column)
+
+sgm2 = aps.*10^(-CNR/10)/2;     % variance: sigma^2
+for i = 1:size(sig,2)
+    ra = sqrt(-2*sgm2(:,i)*log(rand(r,i))); % Rayleigh distributed amplitude
+end;
+ph = 2*pi*rand(r,c);            % uniformly distributed phase
+
+n = ra.*cos(ph) + j*ra.*sin(ph);
+
+\end{lstlisting}
+
+\normalsize

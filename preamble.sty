@@ -1,0 +1,107 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{preamble}[2026/11/20 (v1.1) Saba Lab Thesis Preamble Setting for jlreq]
+
+\usepackage[dvipdfmx]{hyperref}
+\hypersetup{%
+ bookmarks=true,%
+ bookmarksnumbered=true,%
+ colorlinks=true,
+ citecolor=black,
+ linkcolor=black,
+ urlcolor=black,
+ }
+\usepackage[dvipdfmx]{pxjahyper} % (u)pLaTeXのときは必要
+
+\usepackage{listings,plistings}
+\lstdefinestyle{MATLAB}{
+  language=MATLAB,
+  numbers=left,           % 行番号を左に表示
+  numberstyle=\tiny\color{gray}, % 行番号の書体（小さい灰色）
+  basicstyle={\scriptsize\ttfamily},% 
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{red},
+  frame = tlrb,
+  rulecolor = {\color{gray}},
+  stepnumber=1,           % 行番号を1行ごと表示
+  numbersep=10pt,         % 本文と行番号の距離
+  breaklines=true
+}
+
+\lstdefinestyle{TeX}{%
+aboveskip=0pt,
+belowskip=0pt,
+language={[LaTeX]TeX}, 
+morekeywords={
+appendix, maketitle, textmc, textgt, textmg, mcfamily,
+chapter,section,subsection,subsubsection,
+rmfamily,ttfamily,itshape,sffamily,slshape,
+tableofcontents,listoffigures,listoftables, 
+includegraphics,gtfamily, mgfamily, ebseries},
+backgroundcolor={},% 
+basicstyle={\small\ttfamily},% 
+keywordstyle=\color{blue}\bfseries,
+commentstyle=\color{red},
+breaklines=true
+}
+
+
+% Font declaration command for Hiragino
+\newcommand{\mcbf}[1]{\mcfamily\bfseries #1}
+\newcommand{\gtbf}[1]{\sffamily\bfseries #1}
+\newcommand{\mg}[1]{\mgfamily\bfseries #1}
+\renewcommand{\jlreqkanjiskip}{0pt plus .1\zw minus .01\zw} % 和文の文字間
+
+% Font substitute definition for Hiragino/STIX2 fonts
+\DeclareFontShape{JY2}{hmc}{b}{n}{<->ssub*hmc/bx/n}{}
+\DeclareFontShape{JT2}{hmc}{b}{n}{<->ssub*hmc/bx/n}{}
+\DeclareFontShape{JY2}{hmc}{b}{it}{<->ssub*hmc/bx/n}{}
+\DeclareFontShape{JT2}{hmc}{b}{it}{<->ssub*hmc/bx/n}{}
+\DeclareFontShape{JY2}{hmc}{b}{sl}{<->ssub*hmc/bx/n}{}
+\DeclareFontShape{JT2}{hmc}{b}{sl}{<->ssub*hmc/bx/n}{}
+
+\DeclareFontShape{JY2}{hmc}{m}{it}{<->ssub*hmc/m/n}{}
+\DeclareFontShape{JT2}{hmc}{m}{it}{<->ssub*hmc/m/n}{}
+\DeclareFontShape{JY2}{hmc}{m}{sl}{<->ssub*hmc/m/n}{}
+\DeclareFontShape{JT2}{hmc}{m}{sl}{<->ssub*hmc/m/n}{}
+
+\DeclareFontShape{JY2}{hmc}{el}{n}{<->ssub*hmc/m/n}{}
+\DeclareFontShape{JT2}{hmc}{el}{n}{<->ssub*hmc/m/n}{}
+\DeclareFontShape{JY2}{hmc}{eb}{n}{<->ssub*hmc/bx/n}{}
+\DeclareFontShape{JT2}{hmc}{eb}{n}{<->ssub*hmc/bx/n}{}
+\DeclareFontShape{JY2}{hmc}{sb}{n}{<->ssub*hmc/m/n}{}
+\DeclareFontShape{JT2}{hmc}{sb}{n}{<->ssub*hmc/bx/n}{}
+
+\DeclareFontShape{JY2}{hgt}{b}{n}{<->ssub*hgt/bx/n}{}
+\DeclareFontShape{JT2}{hgt}{b}{n}{<->ssub*hgt/bx/n}{}
+\DeclareFontShape{JY2}{hgt}{b}{it}{<->ssub*hgt/bx/n}{}
+\DeclareFontShape{JT2}{hgt}{b}{it}{<->ssub*hgt/bx/n}{}
+\DeclareFontShape{JY2}{hgt}{b}{sl}{<->ssub*hgt/bx/n}{}
+\DeclareFontShape{JT2}{hgt}{b}{sl}{<->ssub*hgt/bx/n}{}
+
+\DeclareFontShape{JY2}{hgt}{m}{it}{<->ssub*hgt/m/n}{}
+\DeclareFontShape{JT2}{hgt}{m}{it}{<->ssub*hgt/m/n}{}
+\DeclareFontShape{JY2}{hgt}{m}{sl}{<->ssub*hgt/m/n}{}
+\DeclareFontShape{JT2}{hgt}{m}{sl}{<->ssub*hgt/m/n}{}
+
+\DeclareFontShape{JY2}{mg}{b}{n}{<->ssub*mg/m/n}{}
+\DeclareFontShape{JT2}{mg}{b}{n}{<->ssub*mg/m/n}{}
+
+\DeclareFontFamily{LS1}{stix2bb}{\skewchar\font127 }
+\DeclareFontShape{LS1}{stix2bb}{m}{n} {<-> stix2-mathbb}{}
+\DeclareFontShape{LS1}{stix2bb}{m}{it}{<-> stix2-mathbbit}{}
+\DeclareFontShape{LS1}{stix2bb}{b}{n} {<->ssub * stix2bb/m/n}{}
+\DeclareFontShape{LS1}{stix2bb}{b}{it}{<->ssub * stix2bb/m/it}{}
+
+\DeclareFontFamily{LS2}{stix2ex}{}
+\DeclareFontShape{LS2}{stix2ex}{m}{n} {<-> stix2-mathex}{}
+\DeclareFontShape{LS2}{stix2ex}{b}{n} {<->ssub * stix2ex/m/n}{}
+
+\DeclareFontFamily{LS2}{stix2cal}{\skewchar\font127 }
+\DeclareFontShape{LS2}{stix2cal}{m}{n} {<-> stix2-mathcal}{}
+\DeclareFontShape{LS2}{stix2cal}{b}{n} {<->ssub * stix2cal/m/n}{}
+
+\DeclareFontFamily{LS2}{stix2tt}{\skewchar\font127 }
+\DeclareFontShape{LS2}{stix2tt}{m}{n} {<-> stix2-mathtt}{}
+\DeclareFontShape{LS2}{stix2tt}{b}{n} {<->ssub * stix2tt/m/n}{}
+
+\endinput

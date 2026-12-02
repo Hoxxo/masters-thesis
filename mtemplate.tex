@@ -1,0 +1,85 @@
+\documentclass[uplatex,dvipdfmx,book,oneside,paper=a4paper,
+jafontsize=12bp,jafontscale=0.92,jlreq_notes]{jlreq}
+
+\usepackage{jlreq-deluxe}
+\usepackage{jlreq-complements}
+
+%\usepackage[noalphabet,hiragino-highsierra-pron]{pxchfon} %Macの場合（ヒラギノ）
+\usepackage[noalphabet,haranoaji]{pxchfon} % Windowsの場合（原の味）
+
+\usepackage[master]{elabpaper}
+\usepackage{preamble}
+\usepackage{bm} % must come after elabpaper/preamble (STIX Two math fonts), see note below
+% upLaTeX has only 16 math font slots; STIX Two + bm use all of them.
+% Don't add amssymb/mathrsfs/bbm/dsfont etc. — STIX Two already provides \mathbb, \mathcal and the AMS symbols.
+
+% ベースライン調整（修論のアブストの行数が変わるので原則変えない）
+\renewcommand{\baselinestretch}{1.3} 
+
+\title{重みスペクトル最適化のためのPAC符号の\\ 動的プリコーディング}
+
+\nendo{2026}
+\bangou{2581037}
+
+\date{December 24, 2026} % 1回目の提出と本提出では，書き方が異なることに注意!
+
+\author{FERNANDEZ HIROSHI ANGELO}
+\eauthor{FERNANDEZ, HIROSHI ANGELO} % 書き方に注意
+
+\etitle{Dynamic Precoding of PAC Codes for Weight Spectrum Optimization}
+
+\jkey{PAC符号，重みスペクトル最適化，最小ハミング重み符号語の削減，動的プリコード}
+\ekey{PAC codes, weight spectrum optimization, minimum weight codeword reduction, dynamic precoding}
+
+\Jsummary={%
+本文書では，アップデートされたクラスファイルを説明する．
+} % ``='' を忘れないように
+\Esummary={%
+In this document, the updated class file is explained. 
+}    %
+
+\begin{document}
+\begin{titlepage}
+\maketitle
+\EAbst
+\JAbst
+\end{titlepage}
+
+\pagenumbering{roman}
+\pagestyle{slabhead}
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+\pagenumbering{arabic}
+
+\input{chap1}
+
+\input{chap2}
+
+\input{chap3}
+
+\input{chap4}
+
+\input{chap5}
+
+\input{chap6}
+
+\begin{thebibliography}{99}
+\input{bunken}
+\end{thebibliography}
+
+\input{ack}
+
+\appendix
+
+%\input{apndx}
+
+\input{apndx2}
+
+\input{apndx3}
+
+
+\end{document}
