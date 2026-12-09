@@ -8,10 +8,20 @@ jafontsize=12bp,jafontscale=0.92,jlreq_notes]{jlreq}
 \usepackage[noalphabet,haranoaji]{pxchfon} % Windowsの場合（原の味）
 
 \usepackage[master]{elabpaper}
+\usepackage{float} % [H] placement; must be loaded before hyperref (in preamble.sty)
 \usepackage{preamble}
 \usepackage{bm} % must come after elabpaper/preamble (STIX Two math fonts), see note below
 % upLaTeX has only 16 math font slots; STIX Two + bm use all of them.
 % Don't add amssymb/mathrsfs/bbm/dsfont etc. — STIX Two already provides \mathbb, \mathcal and the AMS symbols.
+% amsmath is already loaded (via mathtools in elabpaper.sty); listings is already loaded in preamble.sty.
+
+% Common extras. None of these changes the template's existing layout (checked page by page).
+\usepackage[caption=false]{subfig} % sub-figures with \subfloat[caption]{...}
+% caption=false keeps jlreq's own caption style; don't use subcaption/caption, which replace it.
+\usepackage{booktabs}  % \toprule, \midrule, \bottomrule
+\usepackage{multirow}  % \multirow in tables
+\usepackage[chapter]{algorithm} % algorithm float, numbered per chapter (Algorithm 2.1); load after hyperref
+\usepackage{algpseudocode}      % \State, \If ... \EndIf, \For ... \EndFor, \Return
 
 % ベースライン調整（修論のアブストの行数が変わるので原則変えない）
 \renewcommand{\baselinestretch}{1.3} 

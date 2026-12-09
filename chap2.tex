@@ -1,3 +1,234 @@
-\chapter{Polarization-adjusted Convolutional Codes}
-\section{Polar Codes}
-Polar codes are 
+\chapter{Polarization-Adjusted Convolutional Codes}\label{chap:2}
+\section{Polar Codes}\label{sec:2.1}
+Polar codes are error correcting codes that are used in 5G NR.
+They are the first error correcting codes that provably achieves the capacity of a binary discrete memoryless channel (B-DMC) with low decoding complexity \cite{ref4}. 
+Polar codes leverages a phenomenon called channel polarization, where a channel is split into two channels.
+One channel that has a worse reliability, and one channel that has a better reliability than the original channel.
+
+A polar coding scheme can be described using three parameters $(N, K, \mathcal{A})$, where $N = 2^n$ $(n \geq 0)$ is the codeword length,
+$K$ $(1 \leq K \leq N)$ is the data length, and $\mathcal{A}$ is a set called the data index set, which is a subset of $\{0, \dots, N - 1\}$ of size $|\mathcal{A}| = K$.
+$\mathcal{A}$ indicates where data bits are placed in the vector $\bm v$, such that $\bm v_\mathcal{A} = \bm u$ and $\bm v_{\mathcal{A}^{\mathrm{c}}} = \bm 0$.
+Here, $\bm u$ is the input data bit vector, $\bm v_\mathcal{A} = (u_i: i \in \mathcal{A})$ is a subvector of $\bm v$ obtained by discarding the indices $i \notin \mathcal{A}$,
+and $\mathcal{A}^{\mathrm{c}}$ is the complement of $\mathcal{A}$ with respect to the set $\{0, \dots, N - 1\}$.
+$\mathcal{A}^{\mathrm{c}}$ is called the frozen index, and indicates the indices which have their values fixed in $\bm v$.
+The encoding process of polar codes can be expressed recursively using the generator matrix $\bm P^{\otimes n}$ as
+\begin{equation}
+  \bm P^{\otimes n} = \begin{bmatrix}
+    \bm P^{\otimes n - 1} & \bm 0 \\
+    \bm P^{\otimes n - 1} & \bm P^{\otimes n - 1} \\
+  \end{bmatrix},
+  \label{eq:polar-recur}
+\end{equation}
+\noindent where
+\begin{equation}
+  \bm P^{\otimes 1} = \bm P \triangleq \begin{bmatrix}
+    1 & 0 \\
+    1 & 1
+  \end{bmatrix},
+  \label{eq:polar-kernel}
+\end{equation}
+\noindent and where ``$\otimes n$'' signifies the $n$th Kronecker power.
+We use $\bm P^{\otimes n}$ to get polar codewords $\bm x$ by performing the linear transformation 
+\[
+  \bm x = \bm v \bm P^{\otimes n}.
+\]
+
+The mapping defined in Eq.~(\ref{eq:polar-kernel}) produces a new channel $W_2 : \mathcal{X}^2 \rightarrow \mathcal{Y}^2$
+derived from the original B-DMC $W: \mathcal{X} \rightarrow \mathcal{Y}$.
+Here, $\mathcal{X} = \{0, 1\}$ is the input alphabet, and $\mathcal{Y}$ is the arbitrary output alphabet, and $W$ is the transition probability of the channel.
+The process of producing a channel is shown in Fig.~\ref{fig:combine2},
+where $u_0, u_1 \in \mathcal{X}$ and $x_0, x_1 \in \mathcal{Y}$.
+The resulting channel has transition probabilities
+\[
+  W_2 (x_0, x_1 \mid u_0, u_1) = W(x_0 \mid u_0 \oplus u_1) W(x_1 \mid u_1).
+\]
+
+Assume the channel is a binary erasure channel (BEC) with erasure probability $\varepsilon$ and output alphabet $\mathcal{Y} = \mathcal{X} \cup \{?\}$, where ``?'' signifies erasure.
+Then, from Eq.~(\ref{eq:polar-kernel}), $x_0 = u_0 \oplus u_1$ and $x_1 = u_1$, hence
+$x_0 \oplus x_1 = u_0$ is the only way to recover $u_0$.
+In other words, $u_0$ is erased if either $x_0$ or $x_1$ is erased, or if both $x_0$ and $x_1$ are erased.
+Expressed as
+\begin{equation}
+  \begin{aligned}
+    W^-_2(u_0 = ? \mid x_0, x_1) =  2\varepsilon(1 - \varepsilon) + \varepsilon^2 &= 2\varepsilon - 2\varepsilon^2 + \varepsilon^2 \\
+                                                                                  &= 2\varepsilon - \varepsilon^2\\
+                                                                                  &= \varepsilon(2 - \varepsilon).
+  \end{aligned}
+  \label{eq:bad-channel}
+\end{equation}
+Since the original channel $W$ had an erasure probability of $W(u = ? \mid x) = \varepsilon$,
+this new bit channel $W^-_2$ has a higher erasure probability.
+Conversely, under the assumption of $u_0$ being available when decoding $u_1$, then $u_1$ is recoverable by $x_1$ and $x_0 \oplus u_0$.
+Hence, $u_1$ is erased only if both $x_0$ and $x_1$ are erased.
+This is expressed as
+\begin{equation}
+  W^+_2 (u_1 = ? \mid x_0, x_1, u_0) = \varepsilon^2.
+  \label{eq:good-channel}
+\end{equation}
+This new bit channel $W^+_2$ has a lower erasure probability than the original B-DMC $W$.
+We call these channels produced by the polar code kernel bit channels.
+We will generalize the notation of Eq.~(\ref{eq:bad-channel}) and Eq.~(\ref{eq:good-channel}) for the $i$th data bit of a codeword length $N$ polar code as $W_N^{(i)}$.
+
+\begin{figure}[b]
+\centering
+\begin{tikzpicture}
+    % Define styles for arrows and nodes
+    \tikzset{arrow/.style={->,thick}}
+    \tikzset{block/.style={draw,rectangle,minimum width=2cm,minimum height=1cm}}
+
+    % Input arrows and labels
+    \node (u0) at (0,4) {$u_0$};
+    \node (u1) at (0,2) {$u_1$};
+    \draw[arrow] (u0) -- (2.175,4);
+    \draw[arrow] (u1) -- (4.5,2);
+
+    % Adder node
+    \node[circle,draw] (adder) at (2.5,4) {$+$};
+    \draw[arrow] (2.8,4) -- (4.5,4);
+
+    % Vertical line
+    \draw[arrow] (2.5,2) -- (2.5,3.65);
+
+    % Blocks for W
+    \node[block] (W1) at (5.5,4) {$W$};
+    \node[block] (W2) at (5.5,2) {$W$};
+
+    % Connecting lines
+    %\draw[arrow] (4.5,4) -- (W1.west);
+    %\draw[arrow] (4.5,2) -- (W2.west);
+
+    % Output arrows and labels
+    \draw[arrow] (W1.east) -- (8,4) node[right] {$x_0$};
+    \draw[arrow] (W2.east) -- (8,2) node[right] {$x_1$};
+
+    % Frame around components
+    \draw[thick] (1.3,0.7) rectangle (7.3,5.3);
+    \node[below] at (4.5,0.7) {$W_2$};
+\end{tikzpicture}
+\caption{The channel $W_2$.}
+\label{fig:combine2}
+\end{figure}
+
+We can further create even better and even worse bit channels by recursively splitting the split channels using Eq.~(\ref{eq:polar-kernel}).
+At infinite codeword length, the bit channels are split into perfectly noiseless, and completely noisy bit channels.
+By sending data bits over the perfectly noiseless bit channels, the data bits are able to be sent reliably.
+And by extension polar codes can achieve the channel capacity described by Shannon \cite{ref4}.
+However the rate in which the bit channels polarize is slow, hence a large codeword length is needed to achieve good performance.
+
+The capacity of each bit channel at index $i$ for a BEC is
+\begin{equation}
+  C\left(W_N^{(i)}\right) = 1 - W_N^{(i)}.
+  \label{eq:capacity}
+\end{equation}
+Consider a $N = 128$ and 1024 polar code, the capacities for each bit channel is shown in Fig.~\ref{fig:n128-pol} and Fig. \ref{fig:n1024-pol} respectively.
+Here, the erasure probability of the original channel is $\varepsilon = 0.5$, and the horizontal axis is the index $i$ of the bit channel, the vertical axis is the capacity of the bit channel calculated using Eq. (\ref{eq:capacity}).
+From subfigure \ref{fig:n128-polarized} it can be seen that not all bit channels are polarized, i.e., only have a capacity equal or nearly equal to 0 or 1,
+and instead there are a substantial amount of bit channels with capacities that lie between the polarized extremes.
+These bit channels that are not fully polarized are called fractional bit channels, and the span in which these fractional bit channels are in are highlighted in pink for subfigures \ref{fig:n128-polarized-sorted} and \ref{fig:n1024-polarized-sorted}.
+Subfigure \ref{fig:n128-polarized-sorted} shows the sorted capacities of each bit channel, and we can see a curve made up of the fractional bit channels going from the capacity 0 bit channels to the capacity 1 bit channels.
+The slope has a gentle slant, signifying a significant number of fractional bit channels.
+Similarly for subfigure \ref{fig:n1024-polarized}, we can see that not all bit channels are polarized.
+However looking at the slope in subfigure \ref{fig:n1024-polarized-sorted} we can see that it is more steep than that of subfigure \ref{fig:n128-polarized-sorted}.
+This signifies that there are less fractional bit channels, and more bit channels are polarized.
+The channel capacity is achieved when the slope is at a $90^\circ$ angle, indicating a distinct split between the two extremes.
+However even at $N = 1024$, the slope made from the bit channels is still gentle.
+Therefore polar codes with $N = 1024$ are not able to achieve the channel capacity.
+While a large codeword length achieves good performance, the complexity also increases.
+This is a significant concern in the practical use of polar codes.
+
+\begin{figure}[H]
+  \centering
+  \subfloat[Polarization of each bit channel. \label{fig:n128-polarized}]{%
+    \includegraphics[width=0.82\textwidth]{figures/n128-polarization.pdf}
+  }
+  \hfill
+  \subfloat[Sorted capacities.\label{fig:n128-polarized-sorted}]{%
+    \includegraphics[width=0.82\textwidth]{figures/n128-polarization-sorted-highlighted-span.pdf}
+  }
+  \caption{Polarization of each bit channel for $N = 128$ under a BEC.} \label{fig:n128-pol}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \subfloat[Polarization of each bit channel. \label{fig:n1024-polarized}]{%
+    \includegraphics[width=0.82\textwidth]{figures/n1024-polarization.pdf}
+  }
+  \hfill
+  \subfloat[Sorted capacities.\label{fig:n1024-polarized-sorted}]{%
+    \includegraphics[width=0.82\textwidth]{figures/n1024-polarization-sorted-highlighted-span.pdf}
+  }
+  \caption{Polarization of each bit channel for $N = 1024$ under a BEC.} \label{fig:n1024-pol}
+\end{figure}
+
+%\section{}\label{chap2}
+\section{PAC Codes}\label{sec:chap2.2}
+At short codeword lengths, the performance of polar codes is subpar due to the slow polarization rate as shown in the previous subsection.
+By utilizing a convolutional pre-transform, we can make use of the fractional bit channels and therefore
+significantly outperform the performance of conventional polar codes at small to practical codeword lengths.
+This new convolutionally pre-transformed polar code is called the polarization-adjusted convolutional (PAC) code \cite{ref5}.
+
+A PAC code can be expressed using four parameters $(N, K, \mathcal{A}, \bm c)$,
+where $\bm c = (c_0, \dots, c_m)$ is the impulse response for the convolutional code of constraint length $m$, and $(N, K, \mathcal{A})$ carries over from polar codes.
+The encoding process from $\bm u$ to PAC codewords $\bm x$ can be expressed as a two-step process.
+The first of these processes is the convolutional pre-transform expressed by
+\begin{equation}
+  \bm d = \bm v \bm T,
+  \label{eq:conv-pre}
+\end{equation}
+\noindent where $\bm v$ is the vector containing the frozen and data bits,
+and  where $\bm T$ is the upper-triangular Toeplitz matrix based on $\bm c$, and can be represented as
+\begin{equation}
+  \bm T = \begin{bmatrix}
+    c_0 & c_1 & c_2 & \cdots & c_m & 0 & \cdots & 0\\
+    0 & c_0   & c_1 &   c_2  &   \cdots  & c_m & & \vdots\\
+    0 & 0 & c_0 & c_1 & \ddots & \cdots & c_m& \vdots\\
+    \vdots & 0 & \ddots & \ddots & \ddots & \ddots & & \vdots\\
+    \vdots & & \ddots & \ddots & \ddots & \ddots & c_2 & \vdots\\
+    \vdots & & & \ddots & 0 & c_0 & c_1 & c_2\\
+    \vdots & & & & 0 & 0 & c_0 & c_1\\
+    0 & \cdots & \cdots  & \cdots & \cdots & 0 & 0 & c_0\\
+  \end{bmatrix}.
+\label{eq:toeplitz}
+\end{equation}
+\noindent Next is the polar encoding using the polar map defined in Eq. (\ref{eq:polar-recur})
+\begin{equation}
+  \bm x = \bm d \bm P^{\otimes n},
+  \label{eq:polar}
+\end{equation}
+\noindent thus completing the PAC encoding process.
+This encoding process, as well as the PAC code scheme is shown in the block diagram in Fig. \ref{fig:pac-scheme}.
+Following the arrow shown in the diagram, the vector containing all the data bits $\bm u$ is first inserted into $\bm v$ such that $\bm v_\mathcal{A} = \bm u$,
+then the convolutional encoding is performed on $\bm v$ as described in Eq.~(\ref{eq:conv-pre}), and finally the polar encoding is performed on $\bm d$ as described in Eq. (\ref{eq:polar}).
+By following these procedures, we get the PAC codewords $\bm x$.
+For decoding, the received codeword $\bm y$ is used which is $\bm x$ that went through some channel $W(\bm y \mid \bm x)$, the $\bm y$ is input to a PAC decoder to get the estimated data bits $\hat{\bm u}$. 
+The decoder used in this dissertation is the successive cancellation (SC) list (SCL) decoder which is the list decoder variant of the native SC decoder of polar codes \cite{ref4}.
+The SCL decoder operates by decoding the bits of a codeword sequentially.
+At each data index in $\mathcal{A}$, it considers all possible values indicated by $\mathcal{X}$ for the current bit and creates parallel decoding paths for each possibility.
+These paths are maintained in a list, and only the most likely $L$ paths are retained at each step.
+We call this $L$ the list size.
+This process is repeated for each bit until $\bm v$ is decoded, and the most likely codeword in the list is chosen as the decoded codeword \cite{ref8}.
+
+\begin{figure}[t]
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{figures/pac_scheme.pdf}
+  \end{center}
+  \caption{PAC code scheme.}\label{fig:pac-scheme}
+\end{figure}
+
+\section{Rate-Profiling}
+Similarly to polar codes, PAC codes use specific bit locations called frozen bits, where the values are known to the decoder.
+The process of determining which bits are frozen and which are used for data is called rate-profiling.
+
+A score function $s\mathpunct{:} \{0, \dots, N - 1\} \rightarrow \mathbb{R}$ is used to rank the indices $i \in [0, N - 1]$,
+and choose the $K$ indices that scored the highest.
+A conventional score function from polar codes used in PAC codes calculates the Hamming weight $s(i) = w(i)$ \cite{ref5}, where
+\begin{equation}
+  w(i) \triangleq \mathrm{pop}(i),
+  \label{eq:rm-score}
+\end{equation}
+and where ``pop'' is the popcount function that counts the number of ones in the binary representation of $i$.
+This score function is called the Reed-Muller score function, and leverages the similar construction of polar codes with Reed-Muller codes \cite{ref4}.
+However with PAC codes, aside from polar codes there is also the convolutional code pre-transform that needs to be considered,
+hence the Reed-Muller score function that only considers the polar encoding process is not an effective method of construction.
+In the following chapter, we propose a rate-profiling method that takes into account the convolutional pre-coding of PAC codes.
+
