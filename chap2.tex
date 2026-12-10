@@ -1,4 +1,260 @@
 \chapter{Polarization-Adjusted Convolutional Codes}\label{chap:2}
+\section{Linear Codes Over the AWGN Channel}
+% =====================================================================
+% SECTION PLAN (notes only -- delete when the prose is written)
+% Suggested title: "Linear Block Codes over the BPSK-AWGN Channel",
+% plus \label{sec:linear-codes}.
+%
+% STORY. This section answers one question: "Under the best possible
+% decoder, what makes one code better than another, and which single
+% number should a designer push on?"
+%   a code is a subspace, not a matrix
+%   -> by linearity, ML performance depends only on the weight spectrum
+%   -> BPSK-AWGN gives the error probability for one weight-w codeword
+%   -> union bound
+%   -> at high SNR only (d_min, A_dmin) matter
+%   -> our rate profile fixes d_min (Sec. 2.6 / Ch. 3), so A_dmin is
+%      the lever that Ch. 4 optimizes.
+% It is all textbook material. Its job is to fix notation and to set up
+% the two facts that Ch. 3-4 rely on:
+%   (F1) rowspan(M G) = rowspan(G) for invertible M  -> Lambda_T in Ch. 3
+%   (F2) P_e ~ A_dmin Q(sqrt(2 R d_min Eb/N0))       -> objective of Ch. 4
+% Source: semi12, Def. 2.1 in 「符号空間的な見方」 and the union bound in
+% 「距離特性」. In semi12 these sat inside the method. Here they become
+% background, so Ch. 3 can simply refer back to them.
+%
+% --- 1. Binary linear block codes and the code space ------------------
+% - An (N,K) binary linear code C is a K-dim subspace of F_2^N; rate
+%   R = K/N.  [linCostello or errCorr; pick ONE main textbook]
+% - Generator matrix G in F_2^{K x N} with full row rank. Encode with
+%   ROW vectors, x = a G. Use a generic message symbol here (e.g. \bm a
+%   in F_2^K), because in Sec. PAC it becomes u_A and G becomes
+%   G_eff = (T P)_{A,:} (semi12 eq:eff-enc). Keep row vectors
+%   everywhere; chap4 currently starts with x = PTu and must be fixed.
+% - Definition (code space): C = rowspan(G) = span{g_0,...,g_{K-1}}
+%   = { sum_i a_i g_i : a_i in F_2 }. Copy semi12 Def. 2.1 (符号空間)
+%   as a \begin{definition}.
+% - FACT (F1): for any invertible M in F_2^{K x K},
+%   rowspan(M G) = rowspan(G). Many generator matrices give the same
+%   code; the subspace is what counts.  [linalgDoneRight, Thm 3.51(b),
+%   Def 3.80, as in semi12]. Also state that unit triangular matrices
+%   are invertible  [linalgDoneRight, Thms 9.48, 9.50]. Ch. 3 uses both
+%   to go from G_eff to rowspan(P_A + Lambda_T P_F).
+% - Side remark worth one sentence: changing M changes the map from
+%   message to codeword (the labeling). Under ML this leaves FER
+%   unchanged, but information BER can change. That is why the
+%   memory-7 N=32 "winner" (progress.md, 2026-10-13) was the same code
+%   relabeled, not a new record, and why Ch. 5 reports BER separately.
+%
+% --- 2. Hamming weight, minimum distance, weight spectrum -------------
+% - wt(x) = number of ones; d_H(x,x') = wt(x xor x'). Linearity puts
+%   x xor x' in C, so d_min = minimum weight of a nonzero codeword.
+% - Weight spectrum A_w = |{x in C : wt(x) = w}|, A_0 = 1; weight
+%   enumerator W_C(z) = sum_w A_w z^w.  [macwilliamsSloane, linCostello]
+% - Toy example to carry into Sec. 2.2/2.3: the (8,4) extended Hamming
+%   code = RM(1,3), W(z) = 1 + 14 z^4 + z^8, so d_min = 4 and A_4 = 14.
+%   It is the N=8 polar code with RM profile A = {3,5,6,7}, so the same
+%   example comes back in the polar section.
+% - Notation decision: use wt(.) for Hamming weight. Then wt(i) for an
+%   index is just the Hamming weight of its binary expansion, which is
+%   the same function. The RM score "w(i) = pop(i)" in the rate-profile
+%   section becomes wt(i), and the row weight reads
+%   wt(g_i) = 2^{wt(i)}. Keep a bare w as the summation index of A_w.
+% - One sentence plus a forward reference: computing d_min (and A_dmin)
+%   of a general linear code is NP-hard [vardy1997]. Exhaustive
+%   enumeration over 2^K messages is fine for K = 16 (N = 32) but not
+%   for K = 64. This is why Ch. 4 uses the tree-intersection
+%   enumerator for pre-transformed polar codes [zunker2024enumeration].
+%
+% --- 3. BPSK over AWGN --------------------------------------------------
+% - Mapping s_j = 1 - 2 x_j (0 -> +1, 1 -> -1); y_j = s_j + n_j, with
+%   n_j iid N(0, sigma^2).  [proakisSalehi]
+% - Normalization: E_s = 1 per coded bit, E_b = E_s / R,
+%   sigma^2 = N_0/2 = 1 / (2 R E_b/N_0). This matches the simulator
+%   (rs_pac_codes src/modules/channel.rs, calc_N0:
+%   N_0 = 1/(R 10^(EbN0/10)) with unit-energy symbols), so every
+%   Eb/N0 axis in Ch. 5 is defined by this paragraph.
+% - Channel LLR L_j = ln p(y_j|0)/p(y_j|1) = 2 y_j / sigma^2. Define it
+%   here; SC/SCL in Sec. 2.5 consume it.
+% - Define FER (frame error rate) and BER (information-bit error rate)
+%   here or in Ch. 5; they are the y-axes of every result figure.
+% - One line: fading models (iid Rayleigh, Jakes) are defined in Ch. 5.
+%
+% --- 4. ML decoding ------------------------------------------------------
+% - With equiprobable messages MAP = ML: x_hat = argmax_{x in C} p(y|x).
+% - On BPSK-AWGN, ML = minimum Euclidean distance = maximum correlation:
+%   x_hat = argmax_{x in C} sum_j (-1)^{x_j} L_j.  [linCostello]
+% - Exhaustive ML costs 2^K metric evaluations. It is feasible at
+%   (32,16), and Ch. 5 uses it as the reference decoder (fading_ml.rs).
+% - ML is the benchmark. SCL with list size L is the practical decoder
+%   and approaches ML as L grows [talVardy2015]; forward reference to
+%   Sec. 2.5 and the list-size results in Ch. 5. Say plainly that the
+%   union bound below describes ML only.
+%
+% --- 5. Pairwise error probability and the union bound -----------------
+% - Two codewords at Hamming distance w have BPSK images at Euclidean
+%   distance 2 sqrt(w), so
+%   P(x -> x') = Q(sqrt(w)/sigma) = Q(sqrt(2 R w E_b/N_0)),
+%   with Q(x) = (1/sqrt(2 pi)) int_x^inf e^{-t^2/2} dt.
+% - For a linear code on a binary-input symmetric channel under ML, the
+%   error probability does not depend on which codeword was sent, so
+%   assume the all-zero codeword  [richardsonUrbanke or linCostello].
+%   Competitors are then counted by weight, which is why the spectrum
+%   is enough.
+% - Union bound (semi12 eq:union-bound, cited there to errCorr):
+%   P_e <= sum_{w=d_min}^{N} A_w Q(sqrt(2 R w E_b/N_0)).
+%   Suggested label: eq:union-bound.
+% - Caveats (keep wording consistent with progress.md Sec. 5.2): the
+%   FULL sum is a valid ML upper bound at every SNR, but loose at low
+%   SNR. A TRUNCATED sum (first few A_w) is not a bound unless the tail
+%   is controlled, so call it "the leading terms of the union bound".
+%
+% --- 6. High SNR: d_min and A_dmin (the point of the section) ----------
+% - Q(x) <= (1/2) e^{-x^2/2} falls quickly with w, so the first nonzero
+%   term dominates:
+%   P_e ~ A_dmin Q(sqrt(2 R d_min E_b/N_0))  (semi12 eq:union-bound-p2;
+%   suggested label eq:union-bound-approx).
+% - Two levers: (a) raise d_min, which changes the exponent and makes
+%   the curve steeper; (b) lower A_dmin at fixed d_min, which multiplies
+%   by a constant: same slope, the curve shifts.
+% - In this thesis d_min cannot drop below min_{i in A} 2^{wt(i)} for
+%   any unit upper-triangular precoder, and it equals that on our RM
+%   profiles  [pct; zunker2024enumeration], proved in Sec. 2.6 / Ch. 3.
+%   So we use lever (b), and Ch. 4's objective is A_dmin. End the
+%   section on this sentence.
+% - What lever (b) buys (heads off "why is the dB gain so small?"):
+%   with Q(x) ~ e^{-x^2/2}, equal FER needs
+%   Delta gamma ~ ln(A_old/A_new) / (R d_min) in LINEAR Eb/N0. The FER
+%   ratio tends to A_new/A_old, but the horizontal gap in dB shrinks as
+%   SNR grows. Example (32,16), 364 -> 236: ratio 0.648, gap about
+%   0.23 / 0.18 / 0.15 / 0.12 dB at 3 / 4 / 5 / 6 dB. A modest "dent"
+%   is the expected effect, not a weak result (progress.md Phase 17).
+% - The next terms still matter at moderate SNR, and lowering A_dmin can
+%   raise them (the A18 backlash of the 1976 table). Ch. 4 therefore
+%   reports A_{d_min+2}, ... too; for 1752 vs 2136, A18 is 361 vs 436.
+%
+% --- 7. (Optional) remark: fading -----------------------------------------
+% - For iid Rayleigh fading with perfect CSI, the Chernoff bound gives
+%   PEP <= (1 + R E_b/N_0)^{-w}, so d_min is the diversity order and
+%   A_dmin is again a multiplier  [proakisSalehi]. This gives the Ch. 5
+%   Rayleigh results a theory hook.
+% - Caveat to carry into Ch. 5: this is a high-SNR statement. At 5 dB the
+%   weight-8 term is only about 45% of the N=32 Rayleigh bound.
+%   Correlated (Jakes, small f_D) fading breaks the iid assumption, and
+%   a lower A_dmin does not guarantee lower FER there (the fd = 0.001
+%   reversal and the exact erasure counterexample).
+%
+% --- 8. Hand-off to the polar section ------------------------------------
+% "Designing a good short code therefore means choosing a K-dimensional
+% subspace with large d_min and few minimum-weight codewords. Polar and
+% PAC codes give a structured family of generator matrices,
+% G = (T P)_{A,:}, in which both the rows (rate profile, Sec. 2.3) and
+% the mixing T (Sec. 2.4) can be chosen."
+%
+% --- References for bunken.tex (keys as used above) ----------------------
+% errCorr           M. Tomlinson, C. J. Tjhai, M. A. Ambroze, M. Ahmed, and
+%                   M. Jibril, Error-Correction Coding and Decoding: Bounds,
+%                   Codes, Decoders, Analysis and Applications, Springer.
+%                   (semi12 says 2016 and "C.E. Tjhai"; I believe it is
+%                   2017 and Cen Jung Tjhai -- check.)
+% linalgDoneRight   S. Axler, Linear Algebra Done Right, 4th ed., Springer.
+%                   (Theorem numbers depend on the edition; check them
+%                   against your copy.)
+% linCostello       S. Lin and D. J. Costello, Jr., Error Control Coding,
+%                   2nd ed., Pearson Prentice Hall, 2004.
+% proakisSalehi     J. G. Proakis and M. Salehi, Digital Communications,
+%                   5th ed., McGraw-Hill, 2008.
+% macwilliamsSloane F. J. MacWilliams and N. J. A. Sloane, The Theory of
+%                   Error-Correcting Codes, North-Holland, 1977.
+% richardsonUrbanke T. Richardson and R. Urbanke, Modern Coding Theory,
+%                   Cambridge Univ. Press, 2008.
+% vardy1997         A. Vardy, "The intractability of computing the minimum
+%                   distance of a code," IEEE Trans. Inf. Theory, vol. 43,
+%                   no. 6, pp. 1757-1766, Nov. 1997.
+% talVardy2015      I. Tal and A. Vardy, "List decoding of polar codes,"
+%                   IEEE Trans. Inf. Theory, vol. 61, no. 5, pp. 2213-2226,
+%                   May 2015.
+% pct               Y. Guo, Z. Tang, and B. Li, ISTC 2021 (copy from semi12).
+% zunker2024enumeration  copy from semi12/semi15 (CISS 2024).
+% =====================================================================
+\subsection{Code Space and Weight Spectrum}
+An $(N, K)$ linear block code, where $N$ is the codeword length and $K$ is the information bit sequence length can be defined as a $K$-dimensional subspace over $\mathbb{F}_2^N$.
+Each codeword carries $K$ information bits in $N$ coded bits, giving a code rate of $R=K/N$.
+Given a generator matrix $\bm G \in \mathbb{F}_2^{K \times N}$ of full rank, the codeword corresponding to a message $\bm a \in \mathbb{F}_2^K$ can be expressed as
+\begin{equation}
+  \bm x = \bm a \bm G.
+  \label{eq:codeword-exp}
+\end{equation}
+
+\begin{definition}[Code space]
+  Let $\bm g_0, \dots, \bm g_{K-1}$ denote the rows of $\bm G$. The code space which is a subspace of $\mathbb{F}_2$, generated by $\bm G$ is 
+ \begin{equation}
+  \mathcal C
+  \triangleq \operatorname{rowspan}(\bm G)
+  \triangleq \left\{
+      \sum_{i=0}^{K-1} a_i\bm g_i
+      \;\middle|\;
+      \bm a\in\mathbb F_2^K
+    \right\},
+\end{equation}
+where $a_i$ is the element at index $i$ of $\bm a$, and $\bm g_i$ is the $i$th row of $\bm G$.
+The code space expresses all possible codewords generated by $\bm G$.
+\end{definition}
+
+A code admits several generator matrices.
+In particular, if $\bm M \in \mathbb{F}_2^{K \times N}$ is invertible, then $\bm a \bm M$ spans over the same subspace as $\bm a$ does.
+Hence,
+\begin{equation}
+  \operatorname{rowspan}(\bm M\bm G)
+  = \operatorname{rowspan}(\bm G).
+  \label{eq:generator-basis-change}
+\end{equation}
+%TODO
+This is because--
+
+The Hamming weight $\operatorname{wt}(\bm x)$ is defined as the number of nonzero coordinates in $\bm x$.
+The Hamming weight between two binary vectors is
+\begin{equation}
+  d_{\mathrm H}(\bm x, \bm x^\prime) \triangleq \operatorname{wt}(\bm x \oplus \bm x^\prime),
+  \label{eq:}
+\end{equation}
+where $\oplus$ is the exclusive or over $\mathbb{F}_2$.
+Since the sum of two distinct codewords is a nonzero codeword, and every codeword is its own difference from the all zero codeword, the minimum distance satisfies
+\begin{equation}
+  d_{\min}
+  \triangleq \min_{\substack{\bm x,\bm x'\in\mathcal C\\\bm x\ne\bm x'}}
+      d_{\mathrm H}(\bm x,\bm x')
+  = \min_{\bm x\in\mathcal C\setminus\{\bm 0\}}
+      \operatorname{wt}(\bm x).
+\end{equation}
+The weight spectrum records the number of codewords at each weight,
+\begin{equation}
+  A_w
+  \triangleq \bigl|\{\bm x\in\mathcal C:\operatorname{wt}(\bm x)=w\}\bigr|,
+  \qquad
+  W_{\mathcal C}(z)\triangleq\sum_{w=0}^{N} A_w z^w,
+\end{equation}
+where $A_w$ is the number of codewords with weight $w$, $A_0 = 1$, $W_\mathcal{C}$ is the weight enumerator, and $z^w$ is a monomial to separate the count of other weights.
+For example, $W_\mathcal{C} = 1+14z^4+z^8$ shows that this code $\mathcal{C}$ has 1 codeword of weight 0 which is the all zero codeword, 14 codewords of weight 4, and 1 codeword of weight 8.
+
+\subsection{Error Probability Under Maximum Likelihood Decoding}
+Assume an additive white Gaussian noise (AWGN) channel and binary phase-shift keying (BPSK) modulation with unit energy per coded bit.
+A coded bit $x_j \in \mathbb{F}_2$ at index $j$ is mapped to $s_j = (-1)^{x_j}$, and the received sample on the AWGN channel is
+\begin{equation}
+  y_j=s_j+n_j,
+  \label{eq:awg-recv}
+\end{equation}
+where $n_j \sim \mathcal{N} (0, \sigma^2)$ with $\sigma^2$ being the noise variance, and independent noise samples used for each $j$.
+Let $E_{\mathrm b}$ denote the energy per information bit, $N_0$ denote the noise power density per hertz, and $\gamma = E_{\mathrm b}/N_0$ denote the signal-to-noise power ratio (SNR).
+Since $E_{\mathrm s} = 1$, and $E_{\mathrm b} = E_{\mathrm s}/R = 1/R$, the $\sigma^2$ and channel log-likelihood ratio 
+\begin{equation}
+  \sigma^2=\frac{N_0}{2}=\frac{1}{2R\gamma_{\mathrm b}},
+  \qquad
+  L_j=\ln\frac{p(y_j\mid x_j=0)}{p(y_j\mid x_j=1)}
+     =\frac{2y_j}{\sigma^2}.
+  \label{eq:bpsk-awgn-llr}
+\end{equation}
+
 \section{Polar Codes}\label{sec:2.1}
 Polar codes are error correcting codes that are used in 5G NR.
 They are the first error correcting codes that provably achieves the capacity of a binary discrete memoryless channel (B-DMC) with low decoding complexity \cite{ref4}. 
@@ -226,7 +482,7 @@ A conventional score function from polar codes used in PAC codes calculates the 
   w(i) \triangleq \mathrm{pop}(i),
   \label{eq:rm-score}
 \end{equation}
-and where ``pop'' is the popcount function that counts the number of ones in the binary representation of $i$.
+and where ``pop'' is the population count function that counts the number of ones in the binary representation of $i$.
 This score function is called the Reed-Muller score function, and leverages the similar construction of polar codes with Reed-Muller codes \cite{ref4}.
 However with PAC codes, aside from polar codes there is also the convolutional code pre-transform that needs to be considered,
 hence the Reed-Muller score function that only considers the polar encoding process is not an effective method of construction.
