@@ -1,10 +1,10 @@
 # Fdb version 4
-["dvipdf"] 1796910734.78198 "mtemplate.dvi" "mtemplate.pdf" "mtemplate" 1796910735.6475 0
-  "mtemplate.dvi" 1796910734.67326 140652 cb00939ae4908dbbe42baa2584068bed "latex"
+["dvipdf"] 1796917485.55434 "mtemplate.dvi" "mtemplate.pdf" "mtemplate" 1796917486.13328 0
+  "mtemplate.dvi" 1796917485.3103 166044 60992b46b222c5c5804913948705aee2 "latex"
   (generated)
   "mtemplate.pdf"
   (rewritten before read)
-["latex"] 1796910732.71553 "mtemplate.tex" "mtemplate.dvi" "mtemplate" 1796910735.64411 0
+["latex"] 1796917482.70452 "mtemplate.tex" "mtemplate.dvi" "mtemplate" 1796917486.13001 0
   "/usr/local/texlive/2024/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/tfm/google/roboto/Roboto-Bold-lf-t1.tfm" 1576101225 19236 85987f923c1581c8950d7394f58a8506 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/tfm/google/roboto/Roboto-Regular-lf-t1.tfm" 1576101225 19008 67ad6049707629e9b36d2059b6db6cbd ""
@@ -244,7 +244,7 @@
   "apndx3.tex" 1796625977.00866 685 fe67db585fc38d8c3a58a7649b4492f2 ""
   "bunken.tex" 1796625977.00866 690 c3c75ac47838144f901602c007d18f12 ""
   "chap1.tex" 1796625977.00866 54 408cd2c150cf9b5d2bb37a96697a1514 ""
-  "chap2.tex" 1796910731.91678 34499 52c4c3d0dc1f379097e4374016d6520f ""
+  "chap2.tex" 1796917481.42619 36619 8e6287c3c26e169ccc5e66814e06d9fd ""
   "chap3.tex" 1796883551.27673 29 1049a6e7660b058f806b5423868ed875 ""
   "chap4.tex" 1796625977.00866 488 ab34f78ca66616573c62daa596a4f4d4 ""
   "chap5.tex" 1796625977.00866 30 ada8845eef230b0265860cc51613ac2f ""
@@ -255,12 +255,13 @@
   "figures/n128-polarization-sorted-highlighted-span.pdf" 1734980133.65317 137980 65e4a347d155771ae4603109d28a9c7a ""
   "figures/n128-polarization.pdf" 1734725854.95098 137688 d30101950e6f7ee4ca4e47d341bfca42 ""
   "figures/pac_scheme.pdf" 1733582913.22057 27006 8cf9486ed83bb0afbeeaf8c43ed52735 ""
-  "mtemplate.aux" 1796910734.6688 6404 b201cd7b44f63e5d76e489651640d0d5 "latex"
-  "mtemplate.lof" 1796910734.67326 889 6aee824f62827b9d173931f33fa5f552 "latex"
-  "mtemplate.lot" 1796910733.89843 0 d41d8cd98f00b204e9800998ecf8427e "latex"
-  "mtemplate.out" 1796910734.67326 3806 fa96adbbc8ff69ebe2a9436b99787e68 "latex"
+  "figures/pairwise-error.tex" 1796911325.96443 2937 0673ab19d2d3db746f1541e988d1266c ""
+  "mtemplate.aux" 1796917485.30664 6806 8f41a62f09ce020c7adac685511b2a30 "latex"
+  "mtemplate.lof" 1796917485.3103 1006 986c6ca364953d313ad6306da00f4176 "latex"
+  "mtemplate.lot" 1796917483.94881 0 d41d8cd98f00b204e9800998ecf8427e "latex"
+  "mtemplate.out" 1796917485.30664 3806 fa96adbbc8ff69ebe2a9436b99787e68 "latex"
   "mtemplate.tex" 1796883551.27673 2936 9c1717df96973f7d6ac5c74215824f3f ""
-  "mtemplate.toc" 1796910734.67326 1505 60b27e6e08f65f46a116d86080a14266 "latex"
+  "mtemplate.toc" 1796917485.3103 1506 7a5a2f200e642f5613500a0c76438763 "latex"
   "plistings.sty" 1796625977.00866 12288 ac8656e96afebe4019d45d29b2fa5256 ""
   "preamble.sty" 1796625977.00866 3956 d436f9a2630de509679bb47ac34c7189 ""
   (generated)

@@ -1,0 +1,68 @@
+% Pairwise error event on the BPSK-AWGN channel (Sec. "Union Bound ...").
+% Uses core TikZ only (no extra libraries). Drawing units are cm:
+% sqrt(w) is drawn as 2 units and sigma as 1.1 units; one unit is 1.2 cm.
+\begin{tikzpicture}[
+    x=1.2cm, y=1.2cm,
+    font=\small,
+    >=stealth,
+    dimline/.style={|<->|, thin},
+    noise/.style={->, thick},
+    drop/.style={densely dotted, thick},
+  ]
+  % ------------------------------------------------------------------
+  % Top: the plane through s, s' and the received vector
+  % ------------------------------------------------------------------
+  % region closer to s' (ML prefers x' to x)
+  \fill[red!9] (2,-0.5) rectangle (6.4,3.35);
+  \node[anchor=north west] at (-2.4,3.35) {closer to $\bm s$};
+  \node[anchor=north east] at (6.4,3.35) {closer to $\bm s'$};
+
+  % decision boundary, continued through the bottom panel
+  \draw[dashed, thick] (2,3.35) -- (2,-4.7);
+  \node[above] at (2,3.35) {points equidistant from $\bm s$ and $\bm s'$};
+
+  % line through s and s'
+  \draw[gray] (-2.4,0) -- (6.4,0);
+
+  % same distance from s as y_1
+  \draw[gray, densely dashed] (22:2.693) arc[start angle=22, end angle=88, radius=2.693];
+
+  % y_1: decided as x'
+  \draw[noise] (0,0) -- (2.5,1.0);
+  \fill (2.5,1.0) circle (1.6pt) node[above right=-1pt] {$\bm y_1$};
+  \draw[drop] (2.5,1.0) -- (2.5,0);
+  \draw[->, very thick, red!65!black] (0,0) -- (2.5,0);
+  \node[above, red!65!black] at (1.68,-0.04) {$n_\parallel$};
+  \node[right] at (2.5,0.5) {$n_\perp$};
+
+  % y_2: decided as x
+  \draw[noise] (0,0) -- (1.1,2.9);
+  \fill (1.1,2.9) circle (1.6pt) node[right] {$\bm y_2$};
+  \draw[drop] (1.1,2.9) -- (1.1,0);
+
+  % signal points
+  \fill (0,0) circle (2.4pt);
+  \node[left=2pt] at (0,0) {$\bm s$};
+  \filldraw[fill=white, thick] (4,0) circle (2.4pt);
+  \node[right=2pt] at (4,0) {$\bm s'$};
+
+  % distances
+  \draw[dimline] (0,-0.85) -- (2,-0.85) node[midway, fill=white, inner sep=1pt] {$\sqrt{w}$};
+  \draw[dimline] (2,-0.85) -- (4,-0.85) node[midway, fill=white, inner sep=1pt] {$\sqrt{w}$};
+  \draw[dimline] (0,-1.4) -- (4,-1.4) node[midway, fill=white, inner sep=1pt] {$2\sqrt{w}$};
+
+  % ------------------------------------------------------------------
+  % Bottom: density of the noise component along s' - s
+  % ------------------------------------------------------------------
+  \begin{scope}[shift={(0,-4.7)}]
+    \fill[red!40, domain=2:6.2, samples=60]
+      (2,0) -- plot (\x, {1.9*exp(-(\x)^2/(2*1.21))}) -- (6.2,0) -- cycle;
+    \draw[thick, domain=-2.3:6.2, samples=150]
+      plot (\x, {1.9*exp(-(\x)^2/(2*1.21))});
+    \draw[->] (-2.4,0) -- (6.4,0) node[right] {$n_\parallel$};
+    \draw (0,0.08) -- (0,-0.08) node[below] {$0$};
+    \draw (2,0.08) -- (2,-0.08) node[below right=-1pt] {$\sqrt{w}$};
+    \node[above] at (0,1.95) {$n_\parallel \sim \mathcal N(0,\sigma^2)$};
+    \draw[->] (4.1,0.9) node[above] {$Q(\sqrt{w}/\sigma)$} -- (2.55,0.2);
+  \end{scope}
+\end{tikzpicture}
